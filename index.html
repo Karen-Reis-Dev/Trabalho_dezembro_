@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dezembro Vermelho - Versão 4.0</title>
+    <style>
+        :root {
+            --red-primary: #b71c1c;
+            --red-light: #d32f2f;
+            --white: #ffffff;
+            --bg-color: #f0f0f0;
+            --text-color: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            background-color: var(--red-primary);
+            color: var(--white);
+            width: 100%;
+            padding: 1.5rem 0;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            border-bottom: 5px solid #ff5252;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            margin: 5px 0 0;
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 700px;
+            width: 90%;
+            margin-top: 30px;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            flex: 1;
+            margin-bottom: 40px;
+        }
+
+        /* Tabela de Código */
+        .cipher-key {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            margin-bottom: 25px;
+            padding: 15px;
+            background-color: #ffebee;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            border: 1px solid #ffcdd2;
+        }
+
+        .key-item {
+            background: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            border: 1px solid #e57373;
+            color: var(--red-primary);
+        }
+
+        /* Jogo */
+        .level-indicator {
+            font-weight: bold;
+            color: var(--red-primary);
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+        }
+
+        .encrypted-msg {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.6rem;
+            font-weight: bold;
+            letter-spacing: 3px;
+            background-color: #212121;
+            color: #76ff03;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            word-wrap: break-word;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        /* Input com Ícone Pequeno */
+        .input-wrapper {
+            position: relative;
+            width: 80%;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 24px;
+            height: 24px;
+            fill: var(--red-primary);
+            pointer-events: none;
+        }
+
+        input[type="text"] {
+            padding: 12px 12px 12px 50px;
+            font-size: 1.1rem;
+            width: 100%;
+            box-sizing: border-box;
+            border: 2px solid var(--red-light);
+            border-radius: 30px;
+            text-transform: uppercase;
+            outline: none;
+            transition: border 0.3s, box-shadow 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--red-primary);
+            box-shadow: 0 0 8px rgba(183, 28, 28, 0.3);
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 1rem;
+            background-color: var(--red-primary);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 20px;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+
+        button:hover {
+            background-color: #8e0000;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0,0,0,0.25);
+        }
+
+        /* Ícone Grande (SVG) para Modal e Tela Final */
+        .ribbon-large {
+            width: 80px;
+            height: 80px;
+            fill: var(--red-primary);
+            margin-bottom: 15px;
+            display: inline-block;
+        }
+
+        /* Modal e Telas */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.85);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(3px);
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 40px;
+            border-radius: 12px;
+            max-width: 550px;
+            width: 90%;
+            text-align: center;
+            border-top: 12px solid var(--red-primary);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .modal-content h2 { color: var(--red-primary); margin-top: 0; }
+        .modal-content p { line-height: 1.6; color: #444; text-align: left; font-size: 1.05rem; }
+
+        .next-btn { background-color: #2e7d32; width: 100%; margin-top: 20px; }
+        .next-btn:hover { background-color: #1b5e20; }
+
+        .feedback { margin-top: 15px; height: 20px; font-weight: bold; font-size: 0.9rem; }
+        .error { color: #d32f2f; }
+        .success { color: #2e7d32; }
+
+        /* Tela Final Informativa */
+        .info-box {
+            background-color: #fff8f8;
+            border: 1px solid #ffcdd2;
+            border-left: 6px solid var(--red-primary);
+            padding: 20px;
+            margin: 25px 0;
+            text-align: left;
+            border-radius: 6px;
+        }
+        
+        .info-box h3 {
+            color: var(--red-primary);
+            margin-top: 0;
+            border-bottom: 1px solid #ffcdd2;
+            padding-bottom: 10px;
+        }
+
+        .info-box ul { padding-left: 20px; }
+        .info-box li { margin-bottom: 10px; line-height: 1.5; color: #555; }
+
+        /* Footer */
+        footer {
+            width: 100%;
+            background-color: #333;
+            color: #ccc;
+            padding: 20px 0;
+            text-align: center;
+            font-size: 0.85rem;
+            margin-top: auto;
+        }
+
+        footer a {
+            color: #ff8a80;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        footer a:hover { color: white; text-decoration: underline; }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Dezembro Vermelho</h1>
+        <p>Versão 4.0 - Desafio de Criptografia Educativo</p>
+    </header>
+
+    <div class="container">
+        <!-- Tabela de Referência -->
+        <details>
+            <summary style="cursor: pointer; margin-bottom: 15px; color: var(--red-primary); font-weight: bold;">
+                🔍 Clique para ver a Tabela de Código (A=1, B=2...)
+            </summary>
+            <div class="cipher-key" id="cipher-key">
+                <!-- Preenchido via JS -->
+            </div>
+        </details>
+
+        <!-- Tela do Jogo -->
+        <div id="game-screen">
+            <div class="level-indicator">Nível <span id="current-level">1</span> de 4</div>
+            
+            <p>Decifre a palavra secreta usando a tabela numérica:</p>
+            
+            <div class="encrypted-msg" id="code-display">...</div>
+
+            <!-- Input com Ícone SVG -->
+            <div class="input-wrapper">
+                <svg class="input-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2C8.5 2 6 4.5 6 8c0 2.5 1.5 5 3.5 7L7 22l5-2 5 2-2.5-7C16.5 13 18 10.5 18 8c0-3.5-2.5-6-6-6zm0 2c2.5 0 4 1.5 4 4 0 1.5-1 3-2.5 4.5L12 14l-1.5-1.5C9 11 8 9.5 8 8c0-2.5 1.5-4 4-4z"/>
+                </svg>
+                <input type="text" id="player-input" placeholder="DIGITE A RESPOSTA" autocomplete="off">
+            </div>
+
+            <br>
+            <button onclick="checkAnswer()">DESCRIPTOGRAFAR</button>
+            <div class="feedback" id="feedback-msg"></div>
+        </div>
+
+        <!-- Tela Final com Info da ANS -->
+        <div id="end-screen" style="display: none;">
+            
+            <!-- SVG do Laço Vermelho Grande -->
+            <svg class="ribbon-large" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2C8.5 2 6 4.5 6 8c0 2.5 1.5 5 3.5 7L7 22l5-2 5 2-2.5-7C16.5 13 18 10.5 18 8c0-3.5-2.5-6-6-6zm0 2c2.5 0 4 1.5 4 4 0 1.5-1 3-2.5 4.5L12 14l-1.5-1.5C9 11 8 9.5 8 8c0-2.5 1.5-4 4-4z"/>
+            </svg>
+
+            <h2 style="color: #2e7d32;">Parabéns! Desafio Concluído.</h2>
+            <p>Você decifrou todas as mensagens. Veja abaixo os dados oficiais da campanha:</p>
+            
+            <div class="info-box">
+                <h3>📢 Dados Oficiais (Fonte: ANS/Gov.br)</h3>
+                <p>O <strong>Dezembro Vermelho</strong> foi instituído pela <strong>Lei nº 13.504/2017</strong> para mobilização nacional na luta contra o HIV, a Aids e outras ISTs.</p>
+                <ul>
+                    <li><strong>Direito Garantido:</strong> A ANS assegura cobertura ilimitada para consultas e exames de diagnóstico (como testes rápidos e carga viral) pelos planos de saúde.</li>
+                    <li><strong>Sucesso no Tratamento:</strong> No Brasil, cerca de <strong>92%</strong> das pessoas em tratamento já atingiram o estágio <strong>indetectável</strong> (não transmitem o vírus).</li>
+                    <li><strong>Queda na Mortalidade:</strong> Nos últimos 10 anos, o Brasil registrou uma queda de <strong>25,5%</strong> na mortalidade por Aids, graças ao acesso ao tratamento no SUS.</li>
+                </ul>
+                <p style="font-size: 0.9rem; margin-top: 15px;"><em>"A prevenção e o diagnóstico precoce são as melhores formas de combater o vírus e garantir qualidade de vida."</em></p>
+            </div>
+
+            <button onclick="location.reload()">Reiniciar Jogo</button>
+        </div>
+    </div>
+
+    <!-- Modal de Informação (Pop-up entre níveis) -->
+    <div id="info-modal" class="modal">
+        <div class="modal-content">
+            
+            <!-- SVG do Laço Vermelho Grande -->
+            <svg class="ribbon-large" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2C8.5 2 6 4.5 6 8c0 2.5 1.5 5 3.5 7L7 22l5-2 5 2-2.5-7C16.5 13 18 10.5 18 8c0-3.5-2.5-6-6-6zm0 2c2.5 0 4 1.5 4 4 0 1.5-1 3-2.5 4.5L12 14l-1.5-1.5C9 11 8 9.5 8 8c0-2.5 1.5-4 4-4z"/>
+            </svg>
+
+            <h2 id="modal-title">Título</h2>
+            <p id="modal-text">Texto educativo.</p>
+            <button class="next-btn" onclick="nextLevel()">Continuar para Próximo Nível ➜</button>
+        </div>
+    </div>
+
+    <footer>
+        <p>Desenvolvido para fins educativos sobre o Dezembro Vermelho.</p>
+        <p><strong>Fonte dos dados:</strong> <a href="https://www.gov.br/ans/pt-br/assuntos/noticias/sobre-ans/dezembro-vermelho-mes-de-luta-contra-a-aids-hiv-e-outras-ists" target="_blank">Gov.br - ANS (Agência Nacional de Saúde Suplementar)</a></p>
+    </footer>
+
+    <script>
+        // Dados do Jogo
+        const levels = [
+            {
+                word: "PREVENCAO",
+                displayWord: "PREVENÇÃO",
+                text: "A <strong>Prevenção Combinada</strong> é a estratégia atual. Não é só camisinha! O SUS oferece a <strong>PrEP</strong> (medicamento antes da exposição) e a <strong>PEP</strong> (medicamento de urgência até 72h após exposição) para evitar a infecção."
+            },
+            {
+                word: "TESTAGEM",
+                displayWord: "TESTAGEM",
+                text: "Quem vê cara, não vê AIDS. A única forma de saber é fazendo a <strong>Testagem</strong>. O diagnóstico precoce é o maior aliado: quanto antes começar o tratamento, melhor a qualidade de vida."
+            },
+            {
+                word: "INDETECTAVEL",
+                displayWord: "INDETECTÁVEL",
+                text: "Esta é a meta! Quem vive com HIV e faz o tratamento correto fica com a carga viral <strong>Indetectável</strong>. A ciência comprovou: Indetectável = Intransmissível. Quem trata, não transmite!"
+            },
+            {
+                word: "ACOLHIMENTO",
+                displayWord: "ACOLHIMENTO",
+                text: "O preconceito afasta as pessoas do tratamento. O <strong>Acolhimento</strong> humanizado e o fim do estigma são essenciais. O HIV é um vírus, o preconceito é uma escolha."
+            }
+        ];
+
+        let currentLevelIndex = 0;
+
+        function generateKey() {
+            const container = document.getElementById('cipher-key');
+            const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            let html = "";
+            for (let i = 0; i < alphabet.length; i++) {
+                html += `<div class="key-item"><strong>${alphabet[i]}</strong>=${i + 1}</div>`;
+            }
+            container.innerHTML = html;
+        }
+
+        function encryptWord(word) {
+            const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            let codes = [];
+            for (let char of word) {
+                let index = alphabet.indexOf(char);
+                if (index !== -1) {
+                    codes.push(index + 1);
+                }
+            }
+            return codes.join(" - ");
+        }
+
+        function loadLevel() {
+            if (currentLevelIndex >= levels.length) {
+                document.getElementById('game-screen').style.display = 'none';
+                document.getElementById('end-screen').style.display = 'block';
+                document.querySelector('details').style.display = 'none';
+                return;
+            }
+
+            const level = levels[currentLevelIndex];
+            document.getElementById('current-level').innerText = currentLevelIndex + 1;
+            document.getElementById('code-display').innerText = encryptWord(level.word);
+            document.getElementById('player-input').value = "";
+            document.getElementById('feedback-msg').innerText = "";
+            document.getElementById('player-input').focus();
+        }
+
+        function checkAnswer() {
+            const playerInput = document.getElementById('player-input').value.toUpperCase().trim();
+            const cleanInput = playerInput.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            const correctWord = levels[currentLevelIndex].word;
+
+            if (cleanInput === correctWord) {
+                showModal();
+            } else {
+                const feedback = document.getElementById('feedback-msg');
+                feedback.innerText = "❌ Código incorreto. Tente novamente.";
+                feedback.className = "feedback error";
+                
+                const input = document.getElementById('player-input');
+                input.style.borderColor = "red";
+                setTimeout(() => input.style.borderColor = "#d32f2f", 500);
+            }
+        }
+
+        function showModal() {
+            const level = levels[currentLevelIndex];
+            document.getElementById('modal-title').innerText = "✅ CORRETO: " + level.displayWord;
+            document.getElementById('modal-text').innerHTML = level.text;
+            document.getElementById('info-modal').style.display = 'flex';
+        }
+
+        function nextLevel() {
+            document.getElementById('info-modal').style.display = 'none';
+            currentLevelIndex++;
+            loadLevel();
+        }
+
+        document.getElementById('player-input').addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                checkAnswer();
+            }
+        });
+
+        // Inicialização
+        generateKey();
+        loadLevel();
+
+    </script>
+</body>
+</html>
